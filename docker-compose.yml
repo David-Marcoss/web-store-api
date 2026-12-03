@@ -1,0 +1,36 @@
+services:
+    database:
+        image: postgres:17.5
+        container_name: postgres-db
+        environment:
+            POSTGRES_DB: webstore
+            POSTGRES_USER: root
+            POSTGRES_PASSWORD: '123456'
+        ports:
+            - '5432:5432'
+        volumes:
+            - postgres_db_volume:/var/lib/postgresql/data
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+            interval: 5s
+            timeout: 5s
+            retries: 10
+    api:
+        image: node:26.12.0-alpine
+        working_dir: /app
+        command: sh -c "npm ci --include=dev && exec npm run start:dev"
+        init: true
+        container_name: webstore-api
+        ports:
+            - '3000:3000'
+        environment:
+            - DATABASE_URL=postgres://root:123456@database:5432/webstore
+        depends_on:
+            database:
+                condition: service_healthy
+        volumes:
+            - '/app/node_modules'
+            - .:/app
+
+volumes:
+    postgres_db_volume:
