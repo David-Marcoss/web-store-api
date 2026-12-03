@@ -31,6 +31,45 @@
 $ npm install
 ```
 
+## PostgreSQL e Prisma
+
+A conexão usa `DATABASE_URL`. Para executar a aplicação e os comandos Prisma
+fora do Docker, copie o arquivo de exemplo e gere o client:
+
+```bash
+cp .env.example .env
+npm run prisma:generate
+```
+
+Para iniciar o PostgreSQL e a API em desenvolvimento:
+
+```bash
+docker compose up -d --wait
+```
+
+O Compose instala as dependências, gera o client e inicia a API em modo watch
+após o PostgreSQL ficar saudável. Dentro do container, `DATABASE_URL` usa o host
+`database`; o `.env.example` usa `localhost` para execução fora do Docker.
+
+O módulo global `PrismaModule` exporta `PrismaService`, disponível para injeção
+nos serviços. O tipo `TxClient` fica em `src/database/PrismaTransactionType.ts`.
+O client ESM é gerado em `src/generated/prisma` e não é versionado.
+
+```bash
+# Após definir ou alterar os models em prisma/schema.prisma
+docker compose exec api npm run migrate:dev -- --name nome_da_migracao
+docker compose exec api npm run prisma:generate
+
+# Aplicar migrations existentes
+docker compose exec api npm run migrate
+
+# Testes com conexão real ao PostgreSQL
+docker compose exec api npm run test:e2e
+```
+
+O schema inicial contém apenas a configuração do PostgreSQL e do gerador;
+os models e as migrations serão adicionados conforme as funcionalidades.
+
 ## Compile and run the project
 
 ```bash
