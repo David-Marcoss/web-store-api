@@ -69,12 +69,46 @@ model orders{
   user                            User                      @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   productsOrder                  productsOrder[]
+  payments                       Payment[]
 
   createdAt                       DateTime                  @default(now())
   updatedAt                       DateTime                  @updatedAt
 
   @@index([userId, createdAt, id])
   @@index([createdAt, id])
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+}
+
+model Payment {
+  id                 String        @id @default(cuid())
+  orderId            String
+  order              orders        @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  status             PaymentStatus @default(PENDING)
+  amountCents        Int
+  currency           String        @default("brl")
+  sessionId          String?       @unique
+  checkoutUrl        String?
+  expiresAt          DateTime?
+  checkoutParams     Json?
+  paidAt             DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  // Partial unique indexes for PENDING and PAID are defined in the migration.
+  @@index([orderId, createdAt])
+}
+
+model StripeWebhookEvent {
+  eventId      String   @id
+  type         String
+  sessionId    String
+  processedAt  DateTime @default(now())
 }
 
 model productsOrder{
