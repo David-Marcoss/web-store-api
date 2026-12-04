@@ -93,6 +93,20 @@ Com a API em execução, acesse:
 Se a variável `PORT` for alterada, use a porta configurada nessas URLs.
 A documentação é disponibilizada em todos os ambientes.
 
+## Produtos
+
+O módulo segue a estrutura controller → service → use cases e expõe o CRUD
+em `/api/v1/products`, com `POST`, `GET`, `GET /:id`, `PUT /:id` e `DELETE /:id`.
+A listagem aceita os filtros opcionais `search` (nome) e `status` (`ACTIVE` ou `INACTIVE`).
+
+Na criação, envie `name`, `priceCents` e `quantity`; `status` é opcional e tem
+valor padrão `ACTIVE`. `priceCents` é um inteiro em centavos maior que zero.
+`quantity` é um inteiro maior que zero na criação; na atualização parcial,
+pode ser zero para indicar estoque esgotado. Valores negativos são rejeitados.
+
+As regras são verificadas nos DTOs e nos use cases. Os endpoints e os formatos
+das requisições e respostas estão documentados no Swagger.
+
 ## Run tests
 
 ```bash
