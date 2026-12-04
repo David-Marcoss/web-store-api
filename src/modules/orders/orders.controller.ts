@@ -1,0 +1,72 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Inject,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { CreateOrderDto } from './dto/createOrder.dto.js';
+import { OrderDto } from './dto/order.dto.js';
+import { OrderListDto } from './dto/orderList.dto.js';
+import { OrderQueryFiltersDto } from './dto/orderQueryFilters.dto.js';
+import { OrdersService } from './orders.service.js';
+
+@ApiTags('orders')
+@ApiBearerAuth()
+@ApiResponse({ status: 401, description: 'Authentication required' })
+@Controller('api/v1/orders')
+export class OrdersController {
+  constructor(
+    @Inject(OrdersService) private readonly ordersService: OrdersService,
+  ) {}
+
+  @ApiOperation({
+    summary:
+      'Create a pending order for the logged user without reserving stock',
+  })
+  @ApiResponse({ status: 201, type: OrderDto })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid items or repeated products',
+  })
+  @ApiResponse({ status: 404, description: 'Product not found' })
+  @ApiResponse({
+    status: 409,
+    description: 'Unavailable product or insufficient stock',
+  })
+  @Post()
+  create(@Body() data: CreateOrderDto): Promise<OrderDto> {
+    return this.ordersService.create(data);
+  }
+
+  @ApiOperation({
+    summary: 'Get an order: clients can only access their own orders',
+  })
+  @ApiResponse({ status: 200, type: OrderDto })
+  @ApiResponse({ status: 403, description: 'Order belongs to another user' })
+  @ApiResponse({ status: 404, description: 'Order not found' })
+  @Get(':id')
+  getById(@Param('id') id: string): Promise<OrderDto> {
+    return this.ordersService.getById(id);
+  }
+
+  @ApiOperation({ summary: 'List accessible orders with pagination' })
+  @ApiResponse({ status: 200, type: OrderListDto })
+  @ApiResponse({ status: 400, description: 'Invalid filters' })
+  @ApiResponse({
+    status: 403,
+    description: 'Client tried to filter another user',
+  })
+  @Get()
+  getAll(@Query() query: OrderQueryFiltersDto): Promise<OrderListDto> {
+    return this.ordersService.getAll(query);
+  }
+}

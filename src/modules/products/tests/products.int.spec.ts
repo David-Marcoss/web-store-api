@@ -6,6 +6,7 @@ import { AppModule } from '../../../app.module.js';
 import { createValidationPipe } from '../../../config/validation.js';
 import { PrismaService } from '../../../database/PrismaService.js';
 import { Status } from '../../../generated/prisma/enums.js';
+import { Prisma } from '../../../generated/prisma/client.js';
 import { ProductFactory } from '../products.factory.js';
 import { CreateProductUseCase } from '../use-cases/createProduct.usecase.js';
 import { UpdateProductByIdUseCase } from '../use-cases/updateProductById.usecase.js';
@@ -206,6 +207,19 @@ describe('Products module', () => {
     await agent.delete(`${route}/${product.id}`).expect(200);
 
     expect(products.delete).toHaveBeenCalledWith({ where: { id: product.id } });
+  });
+
+  it('returns a conflict when the database prevents deleting a product referenced by an order', async () => {
+    products.delete.mockRejectedValue(
+      new Prisma.PrismaClientKnownRequestError('Foreign key', {
+        code: 'P2003',
+        clientVersion: '7.10.1',
+      }),
+    );
+    const response = await agent.delete(`${route}/${product.id}`).expect(409);
+    expect(response.body.message).toBe(
+      'Cannot delete a product referenced by an order',
+    );
   });
 
   it.each(['get', 'put', 'delete'] as const)(

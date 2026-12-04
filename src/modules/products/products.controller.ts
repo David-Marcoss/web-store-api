@@ -58,6 +58,10 @@ export class ProductsController {
   }
 
   @ApiOperation({ summary: 'Delete product by id' })
+  @ApiResponse({
+    status: 409,
+    description: 'Product is referenced by an order',
+  })
   @ApiResponse({ status: 200, description: 'Product successfully deleted' })
   @ApiResponse({ status: 404, description: 'Product not found' })
   @Delete(':id')
