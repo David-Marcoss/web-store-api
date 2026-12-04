@@ -21,6 +21,7 @@ describe('Payments (PostgreSQL and signed HTTP webhooks)', () => {
   let owner: Actor;
   let actors: Actor[];
   let product: { id: string; priceCents: number; quantity: number };
+  let productIds: string[];
   let eventIds: string[];
   const client = new Stripe('sk_test_local_mock_only');
   const sessions = new Map<string, Stripe.Checkout.Session>();
@@ -86,11 +87,11 @@ describe('Payments (PostgreSQL and signed HTTP webhooks)', () => {
     });
   }
 
-  async function createOrder() {
+  async function createOrder(items = [{ productId: product.id, quantity: 2 }]) {
     return request(app.getHttpServer())
       .post('/api/v1/orders')
       .set('Authorization', `Bearer ${owner.authToken}`)
-      .send({ items: [{ productId: product.id, quantity: 2 }] })
+      .send({ items })
       .expect(201);
   }
 
@@ -146,6 +147,7 @@ describe('Payments (PostgreSQL and signed HTTP webhooks)', () => {
     sessions.clear();
     keys.clear();
     eventIds = [];
+    productIds = [];
     create.mockReset().mockImplementation(defaultCreate);
     retrieve
       .mockReset()
@@ -169,6 +171,7 @@ describe('Payments (PostgreSQL and signed HTTP webhooks)', () => {
     product = await prisma.products.create({
       data: { name: 'Current product', priceCents: 1250, quantity: 10 },
     });
+    productIds.push(product.id);
   });
 
   afterEach(async () => {
@@ -180,7 +183,7 @@ describe('Payments (PostgreSQL and signed HTTP webhooks)', () => {
       where: { order: { userId: { in: userIds } } },
     });
     await prisma.orders.deleteMany({ where: { userId: { in: userIds } } });
-    await prisma.products.delete({ where: { id: product.id } });
+    await prisma.products.deleteMany({ where: { id: { in: productIds } } });
     await prisma.user.deleteMany({ where: { id: { in: userIds } } });
   });
 
@@ -461,7 +464,7 @@ describe('Payments (PostgreSQL and signed HTTP webhooks)', () => {
     ).toBe('PENDING');
   });
 
-  it('atomically confirms payment and order and handles concurrent duplicate events', async () => {
+  it('atomically confirms payment, order and stock once across concurrent duplicate events', async () => {
     const response = await createOrder();
     const session = complete(response.body.checkout.sessionId);
     const payload = event(session);
@@ -493,7 +496,7 @@ describe('Payments (PostgreSQL and signed HTTP webhooks)', () => {
     expect(
       (await prisma.products.findUniqueOrThrow({ where: { id: product.id } }))
         .quantity,
-    ).toBe(10);
+    ).toBe(8);
   });
 
   it('handles a signed webhook arriving before session persistence', async () => {
@@ -518,7 +521,78 @@ describe('Payments (PostgreSQL and signed HTTP webhooks)', () => {
       ).status,
     ).toBe('PAID');
     expect(retrieve).toHaveBeenCalledTimes(1);
+    expect(
+      (await prisma.products.findUniqueOrThrow({ where: { id: product.id } }))
+        .quantity,
+    ).toBe(8);
   });
+
+  it('limits stock to zero when availability decreases after order creation', async () => {
+    const response = await createOrder();
+    await prisma.products.update({
+      where: { id: product.id },
+      data: { quantity: 1 },
+    });
+    const payload = event(complete(response.body.checkout.sessionId));
+
+    await deliver(payload).expect(200);
+    await deliver(payload).expect(200);
+
+    expect(
+      (await prisma.products.findUniqueOrThrow({ where: { id: product.id } }))
+        .quantity,
+    ).toBe(0);
+    expect(
+      (
+        await prisma.payment.findUniqueOrThrow({
+          where: { id: response.body.checkout.paymentId },
+        })
+      ).status,
+    ).toBe('PAID');
+    expect(
+      (
+        await prisma.orders.findUniqueOrThrow({
+          where: { id: response.body.id },
+        })
+      ).status,
+    ).toBe('PAID');
+  });
+
+  it.each([
+    { quantity: 10, remaining: 6 },
+    { quantity: 3, remaining: 0 },
+  ])(
+    'applies concurrent payments for distinct orders without lost updates or negative stock: %j',
+    async ({ quantity, remaining }) => {
+      await prisma.products.update({
+        where: { id: product.id },
+        data: { quantity },
+      });
+      const first = await createOrder();
+      const second = await createOrder();
+      const payloads = [first, second].map((response) =>
+        event(complete(response.body.checkout.sessionId)),
+      );
+
+      const responses = await Promise.all(
+        payloads.map((payload) => deliver(payload)),
+      );
+
+      expect(responses.map((response) => response.status)).toEqual([200, 200]);
+      expect(
+        (await prisma.products.findUniqueOrThrow({ where: { id: product.id } }))
+          .quantity,
+      ).toBe(remaining);
+      expect(
+        await prisma.orders.count({
+          where: {
+            id: { in: [first.body.id, second.body.id] },
+            status: 'PAID',
+          },
+        }),
+      ).toBe(2);
+    },
+  );
 
   it('expires via webhook and never downgrades paid records on late events', async () => {
     const response = await createOrder();
@@ -540,6 +614,10 @@ describe('Payments (PostgreSQL and signed HTTP webhooks)', () => {
         })
       ).status,
     ).toBe('PENDING');
+    expect(
+      (await prisma.products.findUniqueOrThrow({ where: { id: product.id } }))
+        .quantity,
+    ).toBe(10);
     const next = await checkout(response.body.id).expect(200);
     const paid = complete(next.body.sessionId);
     await deliver(event(paid)).expect(200);
@@ -563,6 +641,10 @@ describe('Payments (PostgreSQL and signed HTTP webhooks)', () => {
         })
       ).status,
     ).toBe('PAID');
+    expect(
+      (await prisma.products.findUniqueOrThrow({ where: { id: product.id } }))
+        .quantity,
+    ).toBe(8);
   });
 
   it.each([
@@ -598,6 +680,10 @@ describe('Payments (PostgreSQL and signed HTTP webhooks)', () => {
         where: { eventId: { in: eventIds } },
       }),
     ).toBe(0);
+    expect(
+      (await prisma.products.findUniqueOrThrow({ where: { id: product.id } }))
+        .quantity,
+    ).toBe(10);
   });
 
   it('rejects approval after order cancellation', async () => {
@@ -619,10 +705,17 @@ describe('Payments (PostgreSQL and signed HTTP webhooks)', () => {
   });
 
   it('rolls payment back if the order update fails, and accepts redelivery', async () => {
-    const response = await createOrder();
+    const additional = await prisma.products.create({
+      data: { name: 'Second product', priceCents: 500, quantity: 5 },
+    });
+    productIds.push(additional.id);
+    const response = await createOrder([
+      { productId: product.id, quantity: 2 },
+      { productId: additional.id, quantity: 3 },
+    ]);
     const session = complete(response.body.checkout.sessionId);
     const payload = event(session);
-    // Inject a failure after the real payment UPDATE to verify database rollback.
+    // Fail after the stock and payment updates to verify rollback of every item.
     const originalTransaction = prisma.$transaction.bind(prisma);
     const transaction = vi
       .spyOn(prisma, '$transaction')
@@ -661,6 +754,17 @@ describe('Payments (PostgreSQL and signed HTTP webhooks)', () => {
         where: { eventId: { in: eventIds } },
       }),
     ).toBe(0);
+    expect(
+      (await prisma.products.findUniqueOrThrow({ where: { id: product.id } }))
+        .quantity,
+    ).toBe(10);
+    expect(
+      (
+        await prisma.products.findUniqueOrThrow({
+          where: { id: additional.id },
+        })
+      ).quantity,
+    ).toBe(5);
     await deliver(payload).expect(200);
     expect(
       (
@@ -669,6 +773,17 @@ describe('Payments (PostgreSQL and signed HTTP webhooks)', () => {
         })
       ).status,
     ).toBe('PAID');
+    expect(
+      (await prisma.products.findUniqueOrThrow({ where: { id: product.id } }))
+        .quantity,
+    ).toBe(8);
+    expect(
+      (
+        await prisma.products.findUniqueOrThrow({
+          where: { id: additional.id },
+        })
+      ).quantity,
+    ).toBe(2);
   });
 
   it('enforces one pending and one paid attempt per order in PostgreSQL', async () => {

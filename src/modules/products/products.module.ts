@@ -6,6 +6,7 @@ import { GetAllProductsUseCase } from './use-cases/getAllProducts.usecase.js';
 import { GetProductByIdUseCase } from './use-cases/getProductById.usecase.js';
 import { UpdateProductByIdUseCase } from './use-cases/updateProductById.usecase.js';
 import { DeleteProductByIdUseCase } from './use-cases/deleteProductById.usecase.js';
+import { DecreaseProductsStockUseCase } from './use-cases/decreaseProductsStock.usecase.js';
 
 @Module({
   providers: [
@@ -15,8 +16,9 @@ import { DeleteProductByIdUseCase } from './use-cases/deleteProductById.usecase.
     GetProductByIdUseCase,
     UpdateProductByIdUseCase,
     DeleteProductByIdUseCase,
+    DecreaseProductsStockUseCase,
   ],
   controllers: [ProductsController],
-  exports: [ProductsService],
+  exports: [ProductsService, DecreaseProductsStockUseCase],
 })
 export class ProductsModule {}

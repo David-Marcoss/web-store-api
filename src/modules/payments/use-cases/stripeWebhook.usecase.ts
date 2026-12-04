@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../../../database/PrismaService.js';
 import { OrderStatus, PaymentStatus } from '../../../generated/prisma/enums.js';
+import { DecreaseProductsStockUseCase } from '../../products/use-cases/decreaseProductsStock.usecase.js';
 import { lockOrder, validateSession } from '../payment.persistence.js';
 import { StripeGateway } from '../stripe.gateway.js';
 
@@ -16,6 +17,8 @@ export class StripeWebhookUseCase {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(StripeGateway) private readonly stripe: StripeGateway,
+    @Inject(DecreaseProductsStockUseCase)
+    private readonly decreaseProductsStock: DecreaseProductsStockUseCase,
   ) {}
 
   async execute(
@@ -73,7 +76,7 @@ export class StripeWebhookUseCase {
         });
 
         validateSession(current, session);
-        
+
         if (
           current.amountCents !== order.totalPriceCents ||
           current.currency !== 'brl'
@@ -88,7 +91,7 @@ export class StripeWebhookUseCase {
           ) {
             throw new BadRequestException('Checkout has not been paid');
           }
-          
+
           if (current.status !== PaymentStatus.PAID) {
             const approved = await tx.payment.findFirst({
               where: { orderId: order.id, status: PaymentStatus.PAID },
@@ -102,6 +105,7 @@ export class StripeWebhookUseCase {
                 'Order or payment cannot be approved',
               );
             }
+            await this.decreaseProductsStock.execute(order.productsOrder, tx);
             await tx.payment.update({
               where: { id: current.id },
               data: {
