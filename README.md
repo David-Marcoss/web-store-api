@@ -83,6 +83,16 @@ $ npm run start:dev
 $ npm run start:prod
 ```
 
+## Documentação da API (Swagger)
+
+Com a API em execução, acesse:
+
+- Swagger UI: http://localhost:3000/docs
+- Documento OpenAPI em JSON: http://localhost:3000/docs-json
+
+Se a variável `PORT` for alterada, use a porta configurada nessas URLs.
+A documentação é disponibilizada em todos os ambientes.
+
 ## Run tests
 
 ```bash
