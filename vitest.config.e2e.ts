@@ -1,4 +1,9 @@
 import { defineConfig } from 'vitest/config';
+import { config } from 'dotenv';
+import { getTestDatabaseUrl } from './test/test-database.js';
+
+config({ path: '.env.test', quiet: true });
+const databaseUrl = getTestDatabaseUrl(process.env.TEST_DATABASE_URL);
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
@@ -6,5 +11,14 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.e2e-spec.ts'],
+    globalSetup: ['./test/global-setup-e2e.ts'],
+    fileParallelism: false,
+    hookTimeout: 30_000,
+    testTimeout: 10_000,
+    env: {
+      NODE_ENV: 'test',
+      TEST_DATABASE_URL: databaseUrl,
+      DATABASE_URL: databaseUrl,
+    },
   },
 });
