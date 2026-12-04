@@ -8,3 +8,20 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum Status {
+  INACTIVE
+  ACTIVE
+}
+
+model Products {
+  id                              String                    @id @default(cuid())
+  name                            String
+  status                          Status                    @default(ACTIVE)
+  priceCents                      Int
+  quantity                        Int
+
+  createdAt                       DateTime                  @default(now())
+  updatedAt                       DateTime                  @updatedAt
+  deletedAt                       DateTime?
+}
