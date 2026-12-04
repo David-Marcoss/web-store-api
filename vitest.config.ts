@@ -8,5 +8,6 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.spec.ts'],
+    env: { JWT_SECRET: 'unit-tests-only-secret', JWT_EXPIRES_IN: '3600' },
   },
 });

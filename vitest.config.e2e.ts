@@ -17,6 +17,8 @@ export default defineConfig({
     testTimeout: 10_000,
     env: {
       NODE_ENV: 'test',
+      JWT_SECRET: 'e2e-tests-only-secret',
+      JWT_EXPIRES_IN: '3600',
       TEST_DATABASE_URL: databaseUrl,
       DATABASE_URL: databaseUrl,
     },
