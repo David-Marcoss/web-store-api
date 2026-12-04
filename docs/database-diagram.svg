@@ -1,0 +1,251 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1800" viewBox="0 0 2200 1800">
+<rect width="100%" height="100%" fill="#f4f7fb"/>
+<text x="80" y="46" font-family="DejaVu Sans" font-size="18" font-weight="700" fill="#486581" dominant-baseline="text-before-edge">WEB STORE API</text>
+<text x="80" y="84" font-family="DejaVu Sans" font-size="48" font-weight="700" fill="#12263f" dominant-baseline="text-before-edge">Diagrama do banco de dados</text>
+<text x="80" y="153" font-family="DejaVu Sans" font-size="23" font-weight="400" fill="#52667f" dominant-baseline="text-before-edge">PostgreSQL  •  6 entidades  •  Campos e tipos conforme prisma/schema.prisma</text>
+<polyline points="630,365 726,365 726,467 825,467" fill="none" stroke="#597da9" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="630" cy="365" r="4" fill="#597da9"/>
+<circle cx="825" cy="467" r="4" fill="#597da9"/>
+<text x="648" y="336" font-family="DejaVu Sans" font-size="18" font-weight="700" fill="#254c83" dominant-baseline="text-before-edge">1</text>
+<text x="765" y="438" font-family="DejaVu Sans" font-size="18" font-weight="700" fill="#254c83" dominant-baseline="text-before-edge">0..N</text>
+<text x="651" y="486" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#52667f" dominant-baseline="text-before-edge">userId</text>
+<text x="651" y="510" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#52667f" dominant-baseline="text-before-edge">DELETE RESTRICT</text>
+<polyline points="1375,365 1473,365 1473,535 1570,535" fill="none" stroke="#597da9" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="1375" cy="365" r="4" fill="#597da9"/>
+<circle cx="1570" cy="535" r="4" fill="#597da9"/>
+<text x="1393" y="336" font-family="DejaVu Sans" font-size="18" font-weight="700" fill="#254c83" dominant-baseline="text-before-edge">1</text>
+<text x="1510" y="506" font-family="DejaVu Sans" font-size="18" font-weight="700" fill="#254c83" dominant-baseline="text-before-edge">0..N</text>
+<text x="1396" y="554" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#52667f" dominant-baseline="text-before-edge">orderId</text>
+<text x="1396" y="578" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#52667f" dominant-baseline="text-before-edge">DELETE CASCADE</text>
+<polyline points="1100,565 1100,860" fill="none" stroke="#7d65a0" stroke-width="3" stroke-linejoin="round"/>
+<text x="1115" y="578" font-family="DejaVu Sans" font-size="18" font-weight="700" fill="#7d65a0" dominant-baseline="text-before-edge">1</text>
+<text x="1115" y="826" font-family="DejaVu Sans" font-size="18" font-weight="700" fill="#7d65a0" dominant-baseline="text-before-edge">0..N</text>
+<circle cx="1100" cy="565" r="4" fill="#7d65a0"/>
+<circle cx="1100" cy="860" r="4" fill="#7d65a0"/>
+<text x="1124" y="690" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#52667f" dominant-baseline="text-before-edge">orderId</text>
+<text x="1124" y="718" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#52667f" dominant-baseline="text-before-edge">DELETE RESTRICT</text>
+<polyline points="1845,661 1845,860" fill="none" stroke="#3b8375" stroke-width="3" stroke-linejoin="round"/>
+<text x="1860" y="674" font-family="DejaVu Sans" font-size="18" font-weight="700" fill="#3b8375" dominant-baseline="text-before-edge">0..N</text>
+<text x="1860" y="826" font-family="DejaVu Sans" font-size="18" font-weight="700" fill="#3b8375" dominant-baseline="text-before-edge">1</text>
+<circle cx="1845" cy="661" r="4" fill="#3b8375"/>
+<circle cx="1845" cy="860" r="4" fill="#3b8375"/>
+<text x="1869" y="738" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#52667f" dominant-baseline="text-before-edge">productId</text>
+<text x="1869" y="766" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#52667f" dominant-baseline="text-before-edge">DELETE RESTRICT</text>
+<rect x="84" y="251" width="550" height="490" rx="12" fill="#e4eaf1" stroke="none" stroke-width="2"/>
+<rect x="80" y="245" width="550" height="490" rx="12" fill="#ffffff" stroke="#d8e1eb" stroke-width="2"/>
+<rect x="80" y="245" width="550" height="75" rx="12" fill="#254c83" stroke="none" stroke-width="2"/>
+<rect x="80" y="285" width="550" height="35" rx="0" fill="#254c83" stroke="none" stroke-width="2"/>
+<text x="99" y="258" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#ffffff" dominant-baseline="text-before-edge">User</text>
+<text x="100" y="293" font-family="DejaVu Sans" font-size="12" font-weight="700" fill="#e3eaf4" dominant-baseline="text-before-edge">CONTAS E ACESSO</text>
+<text x="97" y="327" font-family="DejaVu Sans" font-size="11" font-weight="700" fill="#73849b" dominant-baseline="text-before-edge">CHAVE</text>
+<text x="159" y="327" font-family="DejaVu Sans" font-size="11" font-weight="700" fill="#73849b" dominant-baseline="text-before-edge">CAMPO</text>
+<text x="411" y="327" font-family="DejaVu Sans" font-size="11" font-weight="700" fill="#73849b" dominant-baseline="text-before-edge">TIPO PRISMA</text>
+<rect x="82" y="346" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="95" y="355" font-family="DejaVu Sans" font-size="12" font-weight="700" fill="#254c83" dominant-baseline="text-before-edge">PK</text>
+<text x="159" y="352" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">id</text>
+<text x="411" y="353" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">String</text>
+<text x="95" y="389" font-family="DejaVu Sans" font-size="12" font-weight="700" fill="#254c83" dominant-baseline="text-before-edge">UQ</text>
+<text x="159" y="386" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">email</text>
+<text x="411" y="387" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">String</text>
+<rect x="82" y="414" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="159" y="420" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">password</text>
+<text x="411" y="421" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">String?</text>
+<text x="159" y="454" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">firstName</text>
+<text x="411" y="455" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">String?</text>
+<rect x="82" y="482" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="159" y="488" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">lastName</text>
+<text x="411" y="489" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">String?</text>
+<text x="159" y="522" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">phone</text>
+<text x="411" y="523" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">String?</text>
+<rect x="82" y="550" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="159" y="556" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">status</text>
+<text x="411" y="557" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">Status</text>
+<text x="159" y="590" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">userPermissionPreset</text>
+<text x="411" y="591" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">UserPermissionPreset</text>
+<rect x="82" y="618" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="159" y="624" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">createdAt</text>
+<text x="411" y="625" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">DateTime</text>
+<text x="159" y="658" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">updatedAt</text>
+<text x="411" y="659" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">DateTime</text>
+<rect x="82" y="686" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="159" y="692" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">deletedAt</text>
+<text x="411" y="693" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">DateTime?</text>
+<rect x="829" y="251" width="550" height="320" rx="12" fill="#e4eaf1" stroke="none" stroke-width="2"/>
+<rect x="825" y="245" width="550" height="320" rx="12" fill="#ffffff" stroke="#d8e1eb" stroke-width="2"/>
+<rect x="825" y="245" width="550" height="75" rx="12" fill="#254c83" stroke="none" stroke-width="2"/>
+<rect x="825" y="285" width="550" height="35" rx="0" fill="#254c83" stroke="none" stroke-width="2"/>
+<text x="844" y="258" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#ffffff" dominant-baseline="text-before-edge">orders</text>
+<text x="845" y="293" font-family="DejaVu Sans" font-size="12" font-weight="700" fill="#e3eaf4" dominant-baseline="text-before-edge">PEDIDOS</text>
+<text x="842" y="327" font-family="DejaVu Sans" font-size="11" font-weight="700" fill="#73849b" dominant-baseline="text-before-edge">CHAVE</text>
+<text x="904" y="327" font-family="DejaVu Sans" font-size="11" font-weight="700" fill="#73849b" dominant-baseline="text-before-edge">CAMPO</text>
+<text x="1156" y="327" font-family="DejaVu Sans" font-size="11" font-weight="700" fill="#73849b" dominant-baseline="text-before-edge">TIPO PRISMA</text>
+<rect x="827" y="346" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="840" y="355" font-family="DejaVu Sans" font-size="12" font-weight="700" fill="#254c83" dominant-baseline="text-before-edge">PK</text>
+<text x="904" y="352" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">id</text>
+<text x="1156" y="353" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">String</text>
+<text x="904" y="386" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">totalPriceCents</text>
+<text x="1156" y="387" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">Int</text>
+<rect x="827" y="414" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="904" y="420" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">status</text>
+<text x="1156" y="421" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">OrderStatus</text>
+<text x="840" y="457" font-family="DejaVu Sans" font-size="12" font-weight="700" fill="#254c83" dominant-baseline="text-before-edge">FK</text>
+<text x="904" y="454" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">userId</text>
+<text x="1156" y="455" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">String</text>
+<rect x="827" y="482" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="904" y="488" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">createdAt</text>
+<text x="1156" y="489" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">DateTime</text>
+<text x="904" y="522" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">updatedAt</text>
+<text x="1156" y="523" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">DateTime</text>
+<rect x="1574" y="251" width="550" height="416" rx="12" fill="#e4eaf1" stroke="none" stroke-width="2"/>
+<rect x="1570" y="245" width="550" height="416" rx="12" fill="#ffffff" stroke="#d8e1eb" stroke-width="2"/>
+<rect x="1570" y="245" width="550" height="75" rx="12" fill="#2f7266" stroke="none" stroke-width="2"/>
+<rect x="1570" y="285" width="550" height="35" rx="0" fill="#2f7266" stroke="none" stroke-width="2"/>
+<text x="1589" y="258" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#ffffff" dominant-baseline="text-before-edge">productsOrder</text>
+<text x="1590" y="293" font-family="DejaVu Sans" font-size="12" font-weight="700" fill="#e3eaf4" dominant-baseline="text-before-edge">ITENS DO PEDIDO</text>
+<text x="1587" y="327" font-family="DejaVu Sans" font-size="11" font-weight="700" fill="#73849b" dominant-baseline="text-before-edge">CHAVE</text>
+<text x="1649" y="327" font-family="DejaVu Sans" font-size="11" font-weight="700" fill="#73849b" dominant-baseline="text-before-edge">CAMPO</text>
+<text x="1901" y="327" font-family="DejaVu Sans" font-size="11" font-weight="700" fill="#73849b" dominant-baseline="text-before-edge">TIPO PRISMA</text>
+<rect x="1572" y="346" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="1585" y="355" font-family="DejaVu Sans" font-size="12" font-weight="700" fill="#2f7266" dominant-baseline="text-before-edge">PK</text>
+<text x="1649" y="352" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">id</text>
+<text x="1901" y="353" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">String</text>
+<text x="1649" y="386" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">quantity</text>
+<text x="1901" y="387" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">Int</text>
+<rect x="1572" y="414" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="1649" y="420" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">productName</text>
+<text x="1901" y="421" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">String</text>
+<text x="1649" y="454" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">unitPriceCents</text>
+<text x="1901" y="455" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">Int</text>
+<rect x="1572" y="482" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="1585" y="491" font-family="DejaVu Sans" font-size="12" font-weight="700" fill="#2f7266" dominant-baseline="text-before-edge">FK</text>
+<text x="1649" y="488" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">productId</text>
+<text x="1901" y="489" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">String</text>
+<text x="1585" y="525" font-family="DejaVu Sans" font-size="12" font-weight="700" fill="#2f7266" dominant-baseline="text-before-edge">FK</text>
+<text x="1649" y="522" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">orderId</text>
+<text x="1901" y="523" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">String</text>
+<rect x="1572" y="550" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="1649" y="556" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">createdAt</text>
+<text x="1901" y="557" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">DateTime</text>
+<text x="1649" y="590" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">updatedAt</text>
+<text x="1901" y="591" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">DateTime</text>
+<text x="1587" y="629" font-family="DejaVu Sans" font-size="14" font-weight="400" fill="#2f7266" dominant-baseline="text-before-edge">UQ composto: orderId + productId</text>
+<rect x="84" y="941" width="550" height="280" rx="12" fill="#e4eaf1" stroke="none" stroke-width="2"/>
+<rect x="80" y="935" width="550" height="280" rx="12" fill="#ffffff" stroke="#d8e1eb" stroke-width="2"/>
+<rect x="80" y="935" width="550" height="75" rx="12" fill="#6b558e" stroke="none" stroke-width="2"/>
+<rect x="80" y="975" width="550" height="35" rx="0" fill="#6b558e" stroke="none" stroke-width="2"/>
+<text x="99" y="948" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#ffffff" dominant-baseline="text-before-edge">StripeWebhookEvent</text>
+<text x="100" y="983" font-family="DejaVu Sans" font-size="12" font-weight="700" fill="#e3eaf4" dominant-baseline="text-before-edge">EVENTOS STRIPE</text>
+<text x="97" y="1017" font-family="DejaVu Sans" font-size="11" font-weight="700" fill="#73849b" dominant-baseline="text-before-edge">CHAVE</text>
+<text x="159" y="1017" font-family="DejaVu Sans" font-size="11" font-weight="700" fill="#73849b" dominant-baseline="text-before-edge">CAMPO</text>
+<text x="411" y="1017" font-family="DejaVu Sans" font-size="11" font-weight="700" fill="#73849b" dominant-baseline="text-before-edge">TIPO PRISMA</text>
+<rect x="82" y="1036" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="95" y="1045" font-family="DejaVu Sans" font-size="12" font-weight="700" fill="#6b558e" dominant-baseline="text-before-edge">PK</text>
+<text x="159" y="1042" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">eventId</text>
+<text x="411" y="1043" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">String</text>
+<text x="159" y="1076" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">type</text>
+<text x="411" y="1077" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">String</text>
+<rect x="82" y="1104" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="159" y="1110" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">sessionId</text>
+<text x="411" y="1111" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">String</text>
+<text x="159" y="1144" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">processedAt</text>
+<text x="411" y="1145" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">DateTime</text>
+<text x="97" y="1183" font-family="DejaVu Sans" font-size="14" font-weight="400" fill="#6b558e" dominant-baseline="text-before-edge">sessionId é uma referência sem FK no banco.</text>
+<rect x="829" y="866" width="550" height="580" rx="12" fill="#e4eaf1" stroke="none" stroke-width="2"/>
+<rect x="825" y="860" width="550" height="580" rx="12" fill="#ffffff" stroke="#d8e1eb" stroke-width="2"/>
+<rect x="825" y="860" width="550" height="75" rx="12" fill="#6b558e" stroke="none" stroke-width="2"/>
+<rect x="825" y="900" width="550" height="35" rx="0" fill="#6b558e" stroke="none" stroke-width="2"/>
+<text x="844" y="873" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#ffffff" dominant-baseline="text-before-edge">Payment</text>
+<text x="845" y="908" font-family="DejaVu Sans" font-size="12" font-weight="700" fill="#e3eaf4" dominant-baseline="text-before-edge">TENTATIVAS DE PAGAMENTO</text>
+<text x="842" y="942" font-family="DejaVu Sans" font-size="11" font-weight="700" fill="#73849b" dominant-baseline="text-before-edge">CHAVE</text>
+<text x="904" y="942" font-family="DejaVu Sans" font-size="11" font-weight="700" fill="#73849b" dominant-baseline="text-before-edge">CAMPO</text>
+<text x="1156" y="942" font-family="DejaVu Sans" font-size="11" font-weight="700" fill="#73849b" dominant-baseline="text-before-edge">TIPO PRISMA</text>
+<rect x="827" y="961" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="840" y="970" font-family="DejaVu Sans" font-size="12" font-weight="700" fill="#6b558e" dominant-baseline="text-before-edge">PK</text>
+<text x="904" y="967" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">id</text>
+<text x="1156" y="968" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">String</text>
+<text x="840" y="1004" font-family="DejaVu Sans" font-size="12" font-weight="700" fill="#6b558e" dominant-baseline="text-before-edge">FK</text>
+<text x="904" y="1001" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">orderId</text>
+<text x="1156" y="1002" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">String</text>
+<rect x="827" y="1029" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="904" y="1035" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">status</text>
+<text x="1156" y="1036" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">PaymentStatus</text>
+<text x="904" y="1069" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">amountCents</text>
+<text x="1156" y="1070" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">Int</text>
+<rect x="827" y="1097" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="904" y="1103" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">currency</text>
+<text x="1156" y="1104" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">String</text>
+<text x="840" y="1140" font-family="DejaVu Sans" font-size="12" font-weight="700" fill="#6b558e" dominant-baseline="text-before-edge">UQ</text>
+<text x="904" y="1137" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">sessionId</text>
+<text x="1156" y="1138" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">String?</text>
+<rect x="827" y="1165" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="904" y="1171" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">checkoutUrl</text>
+<text x="1156" y="1172" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">String?</text>
+<text x="904" y="1205" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">expiresAt</text>
+<text x="1156" y="1206" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">DateTime?</text>
+<rect x="827" y="1233" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="904" y="1239" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">checkoutParams</text>
+<text x="1156" y="1240" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">Json?</text>
+<text x="904" y="1273" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">paidAt</text>
+<text x="1156" y="1274" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">DateTime?</text>
+<rect x="827" y="1301" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="904" y="1307" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">createdAt</text>
+<text x="1156" y="1308" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">DateTime</text>
+<text x="904" y="1341" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">updatedAt</text>
+<text x="1156" y="1342" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">DateTime</text>
+<text x="842" y="1380" font-family="DejaVu Sans" font-size="14" font-weight="400" fill="#6b558e" dominant-baseline="text-before-edge">Índices parciais: 1 PENDING e 1 PAID por pedido</text>
+<text x="842" y="1408" font-family="DejaVu Sans" font-size="14" font-weight="400" fill="#6b558e" dominant-baseline="text-before-edge">Definidos nas migrations SQL.</text>
+<rect x="1574" y="866" width="550" height="388" rx="12" fill="#e4eaf1" stroke="none" stroke-width="2"/>
+<rect x="1570" y="860" width="550" height="388" rx="12" fill="#ffffff" stroke="#d8e1eb" stroke-width="2"/>
+<rect x="1570" y="860" width="550" height="75" rx="12" fill="#2f7266" stroke="none" stroke-width="2"/>
+<rect x="1570" y="900" width="550" height="35" rx="0" fill="#2f7266" stroke="none" stroke-width="2"/>
+<text x="1589" y="873" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#ffffff" dominant-baseline="text-before-edge">Products</text>
+<text x="1590" y="908" font-family="DejaVu Sans" font-size="12" font-weight="700" fill="#e3eaf4" dominant-baseline="text-before-edge">CATÁLOGO E ESTOQUE</text>
+<text x="1587" y="942" font-family="DejaVu Sans" font-size="11" font-weight="700" fill="#73849b" dominant-baseline="text-before-edge">CHAVE</text>
+<text x="1649" y="942" font-family="DejaVu Sans" font-size="11" font-weight="700" fill="#73849b" dominant-baseline="text-before-edge">CAMPO</text>
+<text x="1901" y="942" font-family="DejaVu Sans" font-size="11" font-weight="700" fill="#73849b" dominant-baseline="text-before-edge">TIPO PRISMA</text>
+<rect x="1572" y="961" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="1585" y="970" font-family="DejaVu Sans" font-size="12" font-weight="700" fill="#2f7266" dominant-baseline="text-before-edge">PK</text>
+<text x="1649" y="967" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">id</text>
+<text x="1901" y="968" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">String</text>
+<text x="1649" y="1001" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">name</text>
+<text x="1901" y="1002" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">String</text>
+<rect x="1572" y="1029" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="1649" y="1035" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">status</text>
+<text x="1901" y="1036" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">Status</text>
+<text x="1649" y="1069" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">priceCents</text>
+<text x="1901" y="1070" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">Int</text>
+<rect x="1572" y="1097" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="1649" y="1103" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">quantity</text>
+<text x="1901" y="1104" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">Int</text>
+<text x="1649" y="1137" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">createdAt</text>
+<text x="1901" y="1138" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">DateTime</text>
+<rect x="1572" y="1165" width="546" height="34" rx="0" fill="#f5f8fc" stroke="none" stroke-width="2"/>
+<text x="1649" y="1171" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">updatedAt</text>
+<text x="1901" y="1172" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">DateTime</text>
+<text x="1649" y="1205" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">deletedAt</text>
+<text x="1901" y="1206" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#60748c" dominant-baseline="text-before-edge">DateTime?</text>
+<text x="80" y="1425" font-family="DejaVu Sans" font-size="17" font-weight="700" fill="#486581" dominant-baseline="text-before-edge">ENUMS DO DOMÍNIO</text>
+<rect x="80" y="1463" width="500" height="167" rx="10" fill="#ffffff" stroke="#d8e1eb" stroke-width="2"/>
+<text x="100" y="1481" font-family="DejaVu Sans Mono" font-size="20" font-weight="700" fill="#254c83" dominant-baseline="text-before-edge">Status</text>
+<text x="100" y="1518" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#52667f" dominant-baseline="text-before-edge">INACTIVE</text>
+<text x="100" y="1543" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#52667f" dominant-baseline="text-before-edge">ACTIVE</text>
+<rect x="600" y="1463" width="500" height="167" rx="10" fill="#ffffff" stroke="#d8e1eb" stroke-width="2"/>
+<text x="620" y="1481" font-family="DejaVu Sans Mono" font-size="20" font-weight="700" fill="#254c83" dominant-baseline="text-before-edge">UserPermissionPreset</text>
+<text x="620" y="1518" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#52667f" dominant-baseline="text-before-edge">ADMIN</text>
+<text x="620" y="1543" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#52667f" dominant-baseline="text-before-edge">CLIENT</text>
+<rect x="1120" y="1463" width="500" height="167" rx="10" fill="#ffffff" stroke="#d8e1eb" stroke-width="2"/>
+<text x="1140" y="1481" font-family="DejaVu Sans Mono" font-size="20" font-weight="700" fill="#254c83" dominant-baseline="text-before-edge">OrderStatus</text>
+<text x="1140" y="1518" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#52667f" dominant-baseline="text-before-edge">PENDING</text>
+<text x="1140" y="1543" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#52667f" dominant-baseline="text-before-edge">PAID</text>
+<text x="1140" y="1568" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#52667f" dominant-baseline="text-before-edge">CANCELED</text>
+<text x="1140" y="1593" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#52667f" dominant-baseline="text-before-edge">REFUNDED</text>
+<rect x="1640" y="1463" width="500" height="167" rx="10" fill="#ffffff" stroke="#d8e1eb" stroke-width="2"/>
+<text x="1660" y="1481" font-family="DejaVu Sans Mono" font-size="20" font-weight="700" fill="#254c83" dominant-baseline="text-before-edge">PaymentStatus</text>
+<text x="1660" y="1518" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#52667f" dominant-baseline="text-before-edge">PENDING</text>
+<text x="1660" y="1543" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#52667f" dominant-baseline="text-before-edge">PAID</text>
+<text x="1660" y="1568" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#52667f" dominant-baseline="text-before-edge">FAILED</text>
+<text x="1660" y="1593" font-family="DejaVu Sans Mono" font-size="16" font-weight="400" fill="#52667f" dominant-baseline="text-before-edge">EXPIRED</text>
+<text x="80" y="1672" font-family="DejaVu Sans" font-size="19" font-weight="400" fill="#243247" dominant-baseline="text-before-edge">PK  chave primária     FK  chave estrangeira     UQ  único     ?  aceita NULL</text>
+<text x="80" y="1711" font-family="DejaVu Sans" font-size="18" font-weight="400" fill="#52667f" dominant-baseline="text-before-edge">1 → 0..N: cada registro filho tem um pai; um pai pode ter zero ou vários filhos.</text>
+<text x="80" y="1749" font-family="DejaVu Sans" font-size="16" font-weight="400" fill="#73849b" dominant-baseline="text-before-edge">Valores monetários em centavos  •  Diagrama estrutural; sem dados de usuários ou pagamentos</text>
+</svg>
