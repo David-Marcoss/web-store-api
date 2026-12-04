@@ -47,6 +47,23 @@ services:
         volumes:
             - '/app/node_modules'
             - .:/app
+    stripe-webhook:
+        image: stripe/stripe-cli:v1.55.20
+        profiles: ['stripe']
+        init: true
+        restart: unless-stopped
+        environment:
+            STRIPE_API_KEY: ${STRIPE_SECRET_KEY:-}
+            STRIPE_DEVICE_NAME: web-store-api-docker
+        command:
+            - listen
+            - --events
+            - checkout.session.completed,checkout.session.expired
+            - --forward-to
+            - http://api:3000/api/v1/payments/stripe/webhook
+        depends_on:
+            api:
+                condition: service_started
 
 volumes:
     postgres_db_volume:
