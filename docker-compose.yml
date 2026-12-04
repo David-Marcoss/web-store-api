@@ -1,13 +1,12 @@
 services:
     database:
         image: postgres:17.5
-        container_name: postgres-db
         environment:
             POSTGRES_DB: webstore
             POSTGRES_USER: root
             POSTGRES_PASSWORD: '123456'
         ports:
-            - '5432:5432'
+            - '${DATABASE_PORT:-5432}:5432'
         volumes:
             - postgres_db_volume:/var/lib/postgresql/data
         healthcheck:
@@ -23,7 +22,7 @@ services:
             POSTGRES_USER: root
             POSTGRES_PASSWORD: '123456'
         ports:
-            - '127.0.0.1:5433:5432'
+            - '127.0.0.1:${TEST_DATABASE_PORT:-5433}:5432'
         tmpfs:
             - /var/lib/postgresql/data
         healthcheck:
@@ -32,21 +31,33 @@ services:
             timeout: 5s
             retries: 15
     api:
-        image: node:26.12.0-alpine
-        working_dir: /app
-        command: sh -c "npm ci --include=dev && npm run prisma:generate && exec npm run start:dev"
+        build: .
         init: true
-        container_name: webstore-api
         ports:
-            - '3000:3000'
+            - '${PORT:-3000}:${PORT:-3000}'
         environment:
-            - DATABASE_URL=postgres://root:123456@database:5432/webstore
+            PORT: ${PORT:-3000}
+            DATABASE_URL: postgresql://root:123456@database:5432/webstore
+            JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET manualmente no .env}
+            JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-3600}
+            SEED_ADMIN: ${SEED_ADMIN:-true}
+            STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+            STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+            STRIPE_SUCCESS_URL: ${STRIPE_SUCCESS_URL:-}
+            STRIPE_CANCEL_URL: ${STRIPE_CANCEL_URL:-}
         depends_on:
             database:
                 condition: service_healthy
-        volumes:
-            - '/app/node_modules'
-            - .:/app
+        healthcheck:
+            test:
+                - CMD
+                - node
+                - -e
+                - "fetch('http://127.0.0.1:' + process.env.PORT + '/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+            interval: 5s
+            timeout: 5s
+            retries: 20
+            start_period: 20s
     stripe-webhook:
         image: stripe/stripe-cli:v1.55.20
         profiles: ['stripe']
@@ -60,10 +71,10 @@ services:
             - --events
             - checkout.session.completed,checkout.session.expired
             - --forward-to
-            - http://api:3000/api/v1/payments/stripe/webhook
+            - http://api:${PORT:-3000}/api/v1/payments/stripe/webhook
         depends_on:
             api:
-                condition: service_started
+                condition: service_healthy
 
 volumes:
     postgres_db_volume:

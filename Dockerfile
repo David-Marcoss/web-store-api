@@ -7,12 +7,9 @@ RUN npm ci --include=dev && npm cache clean --force
 
 COPY . .
 
-RUN npm run prisma:generate
-RUN npm run build
-
-WORKDIR /app
-
+RUN npm run prisma:generate && npm run build
 
 ENV NODE_ENV=production
 
+ENTRYPOINT ["sh", "/app/docker/entrypoint.sh"]
 CMD ["npm", "run", "start:prod"]
