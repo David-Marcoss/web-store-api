@@ -5,10 +5,10 @@ import {
 } from '../../../generated/prisma/enums.js';
 
 export class UserDto {
-  @ApiProperty()
+  @ApiProperty({ description: 'User ID' })
   id: string;
 
-  @ApiProperty()
+  @ApiProperty({ format: 'email', example: 'john@example.com' })
   email: string;
 
   @ApiProperty({ type: String, nullable: true })
@@ -35,9 +35,13 @@ export class UserDto {
   @ApiProperty({ type: String, format: 'date-time', nullable: true })
   deletedAt: Date | null;
 
-  @ApiProperty()
+  @ApiProperty({
+    description: 'First and last name joined, or an empty string',
+  })
   name: string;
 
-  @ApiProperty()
+  @ApiProperty({
+    description: 'Whether a password is stored; no hash is exposed',
+  })
   hasPassword: boolean;
 }

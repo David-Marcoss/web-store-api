@@ -33,6 +33,8 @@ export class ProductsController {
   @ApiOperation({ summary: 'Register a new product' })
   @ApiResponse({ status: 201, type: ProductDto })
   @ApiResponse({ status: 400, description: 'Bad Request' })
+  @ApiResponse({ status: 401, description: 'Authentication required' })
+  @ApiResponse({ status: 403, description: 'Administrator access required' })
   @Post()
   @isAdmin()
   @ApiBearerAuth()
@@ -49,8 +51,13 @@ export class ProductsController {
     return this.productsService.getById(id);
   }
 
-  @ApiOperation({ summary: 'Get all products' })
+  @ApiOperation({
+    summary: 'Get all products',
+    description:
+      'Unpaginated list ordered by name ascending. Without a status filter, active and inactive products are returned.',
+  })
   @ApiResponse({ status: 200, type: [ProductDto] })
+  @ApiResponse({ status: 400, description: 'Invalid filters' })
   @Get()
   @isPublic()
   getAll(@Query() queryParams: ProductQueryFiltersDto): Promise<ProductDto[]> {
@@ -63,6 +70,8 @@ export class ProductsController {
     description: 'Product is referenced by an order',
   })
   @ApiResponse({ status: 200, description: 'Product successfully deleted' })
+  @ApiResponse({ status: 401, description: 'Authentication required' })
+  @ApiResponse({ status: 403, description: 'Administrator access required' })
   @ApiResponse({ status: 404, description: 'Product not found' })
   @Delete(':id')
   @isAdmin()
@@ -71,9 +80,15 @@ export class ProductsController {
     return this.productsService.deleteById(id);
   }
 
-  @ApiOperation({ summary: 'Update product by id' })
+  @ApiOperation({
+    summary: 'Update product by id',
+    description:
+      'Partial update: omitted fields are preserved. Zero quantity is allowed; null values are rejected.',
+  })
   @ApiResponse({ status: 200, type: ProductDto })
   @ApiResponse({ status: 400, description: 'Bad Request' })
+  @ApiResponse({ status: 401, description: 'Authentication required' })
+  @ApiResponse({ status: 403, description: 'Administrator access required' })
   @ApiResponse({ status: 404, description: 'Product not found' })
   @Put(':id')
   @isAdmin()

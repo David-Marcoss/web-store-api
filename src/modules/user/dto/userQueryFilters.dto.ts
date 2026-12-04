@@ -20,7 +20,10 @@ export class UserQueryFiltersDto {
   @Max(100)
   perPage = 10;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({
+    description: 'Case-insensitive search in first name, last name or email',
+    example: 'john',
+  })
   @ValidateIf((_, value) => value !== undefined)
   @IsString()
   search?: string;

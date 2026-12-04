@@ -3,6 +3,11 @@ import type Stripe from 'stripe';
 import type { TxClient } from '../../database/PrismaTransactionType.js';
 import type { Payment } from '../../generated/prisma/client.js';
 
+/**
+ * Serializes checkout and webhook mutations for the same order. Call inside an
+ * interactive transaction and persist changes with the same tx; the row lock
+ * is held until that transaction commits or rolls back.
+ */
 export async function lockOrder(tx: TxClient, orderId: string) {
   await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} FOR UPDATE`;
   const order = await tx.orders.findUnique({

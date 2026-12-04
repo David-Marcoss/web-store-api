@@ -23,6 +23,11 @@ export class RequestContextInterceptor implements NestInterceptor {
   }
 }
 
+/**
+ * Request-scoped access to the actor loaded by AuthGuard. The interceptor must
+ * subscribe inside AsyncLocalStorage.run so asynchronous use cases keep context.
+ * Access without an active request or authenticated user throws 401.
+ */
 export class RequestContext {
   static get currentRequest(): ContextRequest {
     const request = asyncLocalStorage.getStore();

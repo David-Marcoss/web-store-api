@@ -1,15 +1,26 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CheckoutDto {
-  @ApiProperty()
+  @ApiProperty({ description: 'Local payment attempt ID' })
   paymentId: string;
 
-  @ApiProperty()
+  @ApiProperty({
+    description: 'Stripe Checkout Session ID',
+    example: 'cs_test_example',
+  })
   sessionId: string;
 
-  @ApiProperty({ format: 'uri' })
+  @ApiProperty({
+    description: 'URL of the open Stripe Checkout Session',
+    format: 'uri',
+  })
   url: string;
 
-  @ApiProperty({ type: String, format: 'date-time' })
+  @ApiProperty({
+    description:
+      'Absolute expiration of the session; initially 24 hours after creation',
+    type: String,
+    format: 'date-time',
+  })
   expiresAt: Date;
 }

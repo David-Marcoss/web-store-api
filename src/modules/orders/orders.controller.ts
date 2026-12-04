@@ -34,6 +34,8 @@ export class OrdersController {
   @ApiOperation({
     summary:
       'Create a pending order for the logged user without reserving stock',
+    description:
+      'Prices and names are recorded from the catalog. The order is committed before checkout is attempted. A checkout failure still returns 201 with checkoutError CHECKOUT_UNAVAILABLE; retry checkout using the saved order ID.',
   })
   @ApiResponse({
     status: 201,
@@ -57,7 +59,11 @@ export class OrdersController {
 
   @Post(':id/checkout')
   @HttpCode(200)
-  @ApiOperation({ summary: 'Create or reuse checkout for a pending order' })
+  @ApiOperation({
+    summary: 'Create or reuse checkout for a pending order',
+    description:
+      'No request body. The owner or an administrator may reuse an open session or create a new attempt after expiration. Redirecting to the success URL does not approve the order; approval requires a signed webhook.',
+  })
   @ApiResponse({ status: 200, type: CheckoutDto })
   @ApiResponse({ status: 403, description: 'Order belongs to another user' })
   @ApiResponse({ status: 404, description: 'Order not found' })
