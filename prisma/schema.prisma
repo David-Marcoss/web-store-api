@@ -25,3 +25,26 @@ model Products {
   updatedAt                       DateTime                  @updatedAt
   deletedAt                       DateTime?
 }
+
+enum UserPermissionPreset {
+  ADMIN
+  CLIENT
+}
+
+model User {
+  id                              String                    @id @default(cuid())
+  email                           String                    @unique
+  password                        String?
+
+  firstName                       String?
+  lastName                        String?
+  phone                           String?
+
+  status                          Status                    @default(ACTIVE)
+
+  userPermissionPreset            UserPermissionPreset      @default(CLIENT)
+
+  createdAt                       DateTime                  @default(now())
+  updatedAt                       DateTime                  @updatedAt
+  deletedAt                       DateTime?
+}
