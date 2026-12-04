@@ -6,6 +6,7 @@ export function setupSwagger(app: INestApplication): void {
     .setTitle('Web Store API')
     .setDescription('Documentação da API da loja virtual.')
     .setVersion('0.0.1')
+    .addBearerAuth()
     .build();
 
   SwaggerModule.setup(

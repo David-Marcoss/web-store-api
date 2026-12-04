@@ -40,6 +40,11 @@ describe('Swagger', () => {
       .expect('Content-Type', /json/);
 
     expect(response.body).toMatchObject({
+      components: {
+        securitySchemes: {
+          bearer: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+        },
+      },
       info: { title: 'Web Store API', version: '0.0.1' },
       paths: {
         '/': {
