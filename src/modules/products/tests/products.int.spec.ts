@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { JwtService } from '@nestjs/jwt';
 import request from 'supertest';
 import { AppModule } from '../../../app.module.js';
 import { createValidationPipe } from '../../../config/validation.js';
@@ -27,21 +28,31 @@ describe('Products module', () => {
     update: vi.fn(),
     delete: vi.fn(),
   };
+  const user = { findUnique: vi.fn() };
   let app: INestApplication;
+  let agent: ReturnType<typeof request.agent>;
 
   beforeAll(async () => {
     const module = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
-      .useValue({ products })
+      .useValue({ products, user })
       .compile();
 
     app = module.createNestApplication();
     app.useGlobalPipes(createValidationPipe());
     await app.init();
+    const token = app.get(JwtService).sign({ sub: 'test-admin' });
+    agent = request
+      .agent(app.getHttpServer())
+      .set('Authorization', `Bearer ${token}`);
   });
 
   beforeEach(() => {
     vi.resetAllMocks();
+    user.findUnique.mockResolvedValue({
+      id: 'test-admin',
+      userPermissionPreset: 'ADMIN',
+    });
     products.create.mockResolvedValue(product);
     products.findUnique.mockResolvedValue(product);
     products.findMany.mockResolvedValue([product]);
@@ -57,10 +68,7 @@ describe('Products module', () => {
     const payload = ProductFactory.build({ priceCents: 1, quantity: 1 });
     products.create.mockResolvedValue({ ...product, ...payload });
 
-    const response = await request(app.getHttpServer())
-      .post(route)
-      .send(payload)
-      .expect(201);
+    const response = await agent.post(route).send(payload).expect(201);
 
     expect(response.body).toMatchObject({ id: product.id, ...payload });
     expect(products.create).toHaveBeenCalledWith({ data: payload });
@@ -69,7 +77,7 @@ describe('Products module', () => {
   it.each([0, -1, 0.5, null, '100'])(
     'rejects invalid price %j on creation',
     async (priceCents) => {
-      await request(app.getHttpServer())
+      await agent
         .post(route)
         .send({ ...data, priceCents })
         .expect(400);
@@ -81,7 +89,7 @@ describe('Products module', () => {
   it.each([0, -1, 0.5, null, '1'])(
     'rejects invalid initial quantity %j',
     async (quantity) => {
-      await request(app.getHttpServer())
+      await agent
         .post(route)
         .send({ ...data, quantity })
         .expect(400);
@@ -99,14 +107,14 @@ describe('Products module', () => {
     { ...data, status: null },
     { ...data, extra: true },
   ])('rejects invalid creation payloads: %j', async (payload) => {
-    await request(app.getHttpServer()).post(route).send(payload).expect(400);
+    await agent.post(route).send(payload).expect(400);
     expect(products.create).not.toHaveBeenCalled();
   });
 
   it.each([0, -1, 0.5, null, '100'])(
     'rejects invalid price %j on update',
     async (priceCents) => {
-      await request(app.getHttpServer())
+      await agent
         .put(`${route}/${product.id}`)
         .send({ priceCents })
         .expect(400);
@@ -118,7 +126,7 @@ describe('Products module', () => {
   it('allows zero stock on update without requiring the price again', async () => {
     products.update.mockResolvedValue({ ...product, quantity: 0 });
 
-    const response = await request(app.getHttpServer())
+    const response = await agent
       .put(`${route}/${product.id}`)
       .send({ quantity: 0 })
       .expect(200);
@@ -138,10 +146,7 @@ describe('Products module', () => {
     { name: 'Novo nome' },
     { status: Status.INACTIVE },
   ])('allows partial updates: %j', async (payload) => {
-    await request(app.getHttpServer())
-      .put(`${route}/${product.id}`)
-      .send(payload)
-      .expect(200);
+    await agent.put(`${route}/${product.id}`).send(payload).expect(200);
 
     expect(products.update).toHaveBeenCalledWith({
       where: { id: product.id },
@@ -156,18 +161,13 @@ describe('Products module', () => {
     { name: null },
     { status: null },
   ])('rejects invalid partial updates: %j', async (payload) => {
-    await request(app.getHttpServer())
-      .put(`${route}/${product.id}`)
-      .send(payload)
-      .expect(400);
+    await agent.put(`${route}/${product.id}`).send(payload).expect(400);
 
     expect(products.update).not.toHaveBeenCalled();
   });
 
   it('gets a product by id', async () => {
-    const response = await request(app.getHttpServer())
-      .get(`${route}/${product.id}`)
-      .expect(200);
+    const response = await agent.get(`${route}/${product.id}`).expect(200);
 
     expect(response.body.id).toBe(product.id);
     expect(products.findUnique).toHaveBeenCalledWith({
@@ -176,7 +176,7 @@ describe('Products module', () => {
   });
 
   it('lists products and applies name and status filters', async () => {
-    const response = await request(app.getHttpServer())
+    const response = await agent
       .get(route)
       .query({ search: 'Produto', status: Status.ACTIVE })
       .expect(200);
@@ -192,23 +192,18 @@ describe('Products module', () => {
   });
 
   it('lists products without filters', async () => {
-    await request(app.getHttpServer()).get(route).expect(200);
+    await agent.get(route).expect(200);
     expect(products.findMany).toHaveBeenCalled();
   });
 
   it('rejects an invalid status filter', async () => {
-    await request(app.getHttpServer())
-      .get(route)
-      .query({ status: 'INVALID' })
-      .expect(400);
+    await agent.get(route).query({ status: 'INVALID' }).expect(400);
 
     expect(products.findMany).not.toHaveBeenCalled();
   });
 
   it('deletes a product', async () => {
-    await request(app.getHttpServer())
-      .delete(`${route}/${product.id}`)
-      .expect(200);
+    await agent.delete(`${route}/${product.id}`).expect(200);
 
     expect(products.delete).toHaveBeenCalledWith({ where: { id: product.id } });
   });
@@ -218,8 +213,7 @@ describe('Products module', () => {
     async (method) => {
       products.findUnique.mockResolvedValue(null);
 
-      const response = await request(app.getHttpServer())
-        [method](`${route}/missing`)
+      const response = await agent[method](`${route}/missing`)
         .send(method === 'put' ? { name: 'Produto' } : undefined)
         .expect(404);
 

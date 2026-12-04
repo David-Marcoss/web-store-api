@@ -6,11 +6,14 @@ import { Status } from '../../../generated/prisma/enums.js';
 import type { CreateProductDto } from '../dto/createProduct.dto.js';
 import { ProductFactory } from '../products.factory.js';
 import { createE2eApp } from '../../../../test/create-e2e-app.js';
+import { createE2eUser } from '../../../../test/create-e2e-user.js';
 
 describe('Products (e2e)', () => {
   const route = '/api/v1/products';
   let app: INestApplication;
   let prisma: PrismaService;
+  let admin: Awaited<ReturnType<typeof createE2eUser>>;
+  let agent: ReturnType<typeof request.agent>;
   let namePrefix: string;
 
   function makeData(overrides: Partial<CreateProductDto> = {}) {
@@ -22,10 +25,7 @@ describe('Products (e2e)', () => {
 
   async function createProduct(overrides: Partial<CreateProductDto> = {}) {
     const data = makeData(overrides);
-    const response = await request(app.getHttpServer())
-      .post(route)
-      .send(data)
-      .expect(201);
+    const response = await agent.post(route).send(data).expect(201);
 
     expect(response.body.id).toEqual(expect.any(String));
     return { ...data, id: String(response.body.id) };
@@ -34,6 +34,10 @@ describe('Products (e2e)', () => {
   beforeAll(async () => {
     app = await createE2eApp();
     prisma = app.get(PrismaService);
+    admin = await createE2eUser(app);
+    agent = request
+      .agent(app.getHttpServer())
+      .set('Authorization', `Bearer ${admin.authToken}`);
   });
 
   beforeEach(() => {
@@ -49,15 +53,16 @@ describe('Products (e2e)', () => {
   });
 
   afterAll(async () => {
-    await app?.close();
+    try {
+      if (admin) await prisma.user.delete({ where: { id: admin.id } });
+    } finally {
+      await app?.close();
+    }
   });
 
   it('creates a product with the minimum price and quantity and persists default status', async () => {
     const data = makeData({ priceCents: 1, quantity: 1 });
-    const response = await request(app.getHttpServer())
-      .post(route)
-      .send(data)
-      .expect(201);
+    const response = await agent.post(route).send(data).expect(201);
 
     expect(response.body).toMatchObject({
       ...data,
@@ -89,7 +94,7 @@ describe('Products (e2e)', () => {
   ])(
     'rejects creation with %s=%j without persisting it',
     async (field, value) => {
-      await request(app.getHttpServer())
+      await agent
         .post(route)
         .send({ ...makeData(), [field]: value })
         .expect(400);
@@ -103,7 +108,7 @@ describe('Products (e2e)', () => {
   );
 
   it('rejects creation without required fields', async () => {
-    await request(app.getHttpServer())
+    await agent
       .post(route)
       .send({ name: `${namePrefix} Incompleto` })
       .expect(400);
@@ -117,16 +122,14 @@ describe('Products (e2e)', () => {
 
   it('gets a persisted product by id', async () => {
     const product = await createProduct();
-    const response = await request(app.getHttpServer())
-      .get(`${route}/${product.id}`)
-      .expect(200);
+    const response = await agent.get(`${route}/${product.id}`).expect(200);
 
     expect(response.body).toMatchObject(product);
   });
 
   it('lists persisted products without filters', async () => {
     const product = await createProduct();
-    const response = await request(app.getHttpServer()).get(route).expect(200);
+    const response = await agent.get(route).expect(200);
 
     expect(response.body).toEqual(
       expect.arrayContaining([expect.objectContaining(product)]),
@@ -138,7 +141,7 @@ describe('Products (e2e)', () => {
     const beta = await createProduct({ name: 'beta' });
     const alpha = await createProduct({ name: 'Alpha' });
 
-    const response = await request(app.getHttpServer())
+    const response = await agent
       .get(route)
       .query({ search: namePrefix.toUpperCase(), status: Status.ACTIVE })
       .expect(200);
@@ -148,7 +151,7 @@ describe('Products (e2e)', () => {
   });
 
   it('returns an empty list for a search without matches', async () => {
-    const response = await request(app.getHttpServer())
+    const response = await agent
       .get(route)
       .query({ search: namePrefix })
       .expect(200);
@@ -157,10 +160,7 @@ describe('Products (e2e)', () => {
   });
 
   it('rejects an invalid status filter', async () => {
-    await request(app.getHttpServer())
-      .get(route)
-      .query({ status: 'INVALID' })
-      .expect(400);
+    await agent.get(route).query({ status: 'INVALID' }).expect(400);
   });
 
   it('persists a partial update without changing omitted fields', async () => {
@@ -170,7 +170,7 @@ describe('Products (e2e)', () => {
       priceCents: 1,
       status: Status.INACTIVE,
     };
-    const response = await request(app.getHttpServer())
+    const response = await agent
       .put(`${route}/${product.id}`)
       .send(changes)
       .expect(200);
@@ -183,7 +183,7 @@ describe('Products (e2e)', () => {
 
   it('allows and persists zero stock on update', async () => {
     const product = await createProduct();
-    const response = await request(app.getHttpServer())
+    const response = await agent
       .put(`${route}/${product.id}`)
       .send({ quantity: 0 })
       .expect(200);
@@ -210,7 +210,7 @@ describe('Products (e2e)', () => {
     async (field, value) => {
       const product = await createProduct();
 
-      await request(app.getHttpServer())
+      await agent
         .put(`${route}/${product.id}`)
         .send({ [field]: value })
         .expect(400);
@@ -224,22 +224,17 @@ describe('Products (e2e)', () => {
   it('deletes the stored product and returns 404 on subsequent reads', async () => {
     const product = await createProduct();
 
-    await request(app.getHttpServer())
-      .delete(`${route}/${product.id}`)
-      .expect(200);
+    await agent.delete(`${route}/${product.id}`).expect(200);
     expect(
       await prisma.products.findUnique({ where: { id: product.id } }),
     ).toBeNull();
-    await request(app.getHttpServer())
-      .get(`${route}/${product.id}`)
-      .expect(404);
+    await agent.get(`${route}/${product.id}`).expect(404);
   });
 
   it.each(['get', 'put', 'delete'] as const)(
     'returns 404 for an unknown product on %s',
     async (method) => {
-      const response = await request(app.getHttpServer())
-        [method](`${route}/${randomUUID()}`)
+      const response = await agent[method](`${route}/${randomUUID()}`)
         .send(method === 'put' ? { quantity: 1 } : undefined)
         .expect(404);
 

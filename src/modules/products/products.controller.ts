@@ -9,7 +9,14 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { isAdmin } from '../auth/decorators/isAdmin.decorator.js';
+import { isPublic } from '../auth/decorators/isPublic.decorator.js';
 import { CreateProductDto } from './dto/createProduct.dto.js';
 import { ProductDto } from './dto/product.dto.js';
 import { ProductQueryFiltersDto } from './dto/productQueryFilters.dto.js';
@@ -27,6 +34,8 @@ export class ProductsController {
   @ApiResponse({ status: 201, type: ProductDto })
   @ApiResponse({ status: 400, description: 'Bad Request' })
   @Post()
+  @isAdmin()
+  @ApiBearerAuth()
   create(@Body() data: CreateProductDto): Promise<ProductDto> {
     return this.productsService.create(data);
   }
@@ -35,6 +44,7 @@ export class ProductsController {
   @ApiResponse({ status: 200, type: ProductDto })
   @ApiResponse({ status: 404, description: 'Product not found' })
   @Get(':id')
+  @isPublic()
   getById(@Param('id') id: string): Promise<ProductDto> {
     return this.productsService.getById(id);
   }
@@ -42,6 +52,7 @@ export class ProductsController {
   @ApiOperation({ summary: 'Get all products' })
   @ApiResponse({ status: 200, type: [ProductDto] })
   @Get()
+  @isPublic()
   getAll(@Query() queryParams: ProductQueryFiltersDto): Promise<ProductDto[]> {
     return this.productsService.getAll(queryParams);
   }
@@ -50,6 +61,8 @@ export class ProductsController {
   @ApiResponse({ status: 200, description: 'Product successfully deleted' })
   @ApiResponse({ status: 404, description: 'Product not found' })
   @Delete(':id')
+  @isAdmin()
+  @ApiBearerAuth()
   deleteById(@Param('id') id: string): Promise<void> {
     return this.productsService.deleteById(id);
   }
@@ -59,6 +72,8 @@ export class ProductsController {
   @ApiResponse({ status: 400, description: 'Bad Request' })
   @ApiResponse({ status: 404, description: 'Product not found' })
   @Put(':id')
+  @isAdmin()
+  @ApiBearerAuth()
   updateById(
     @Param('id') id: string,
     @Body() data: UpdateProductDto,
