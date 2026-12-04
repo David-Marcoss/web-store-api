@@ -3,6 +3,7 @@ import {
   ConflictException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../../../database/PrismaService.js';
@@ -10,6 +11,8 @@ import type { TxClient } from '../../../database/PrismaTransactionType.js';
 import { Prisma, type Products } from '../../../generated/prisma/client.js';
 import { OrderStatus, Status } from '../../../generated/prisma/enums.js';
 import { RequestContext } from '../../../requestContextInterceptor.js';
+import { PaymentsService } from '../../payments/payments.service.js';
+import { CreatedOrderDto } from '../dto/createdOrder.dto.js';
 import type {
   CreateOrderDto,
   CreateOrderItemDto,
@@ -24,14 +27,20 @@ type OrderItemData = Pick<
 
 @Injectable()
 export class CreateOrderUseCase {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+  private readonly logger = new Logger(CreateOrderUseCase.name);
 
-  async execute(data: CreateOrderDto): Promise<OrderDto> {
+  constructor(
+    @Inject(PrismaService) private readonly prisma: PrismaService,
+    @Inject(PaymentsService) private readonly payments: PaymentsService,
+  ) {}
+
+  async execute(data: CreateOrderDto): Promise<CreatedOrderDto> {
     const { userId } = RequestContext.user;
     this.validateItems(data.items);
 
+    let order: OrderDto;
     try {
-      return await this.prisma.$transaction(async (tx) => {
+      order = await this.prisma.$transaction(async (tx) => {
         const productsById = await this.loadProductsById(tx, data.items);
         const items = this.buildOrderItems(data.items, productsById);
         const totalPriceCents = this.calculateTotalPriceCents(items);
@@ -41,6 +50,20 @@ export class CreateOrderUseCase {
     } catch (error) {
       this.handlePersistenceError(error);
     }
+
+    try {
+      const checkout = await this.payments.createCheckout(order.id);
+      return Object.assign(new CreatedOrderDto(), order, {
+        checkout,
+        checkoutError: null,
+      });
+    } catch {
+      this.logger.warn(`Checkout unavailable for saved order ${order.id}`);
+      return Object.assign(new CreatedOrderDto(), order, {
+        checkout: null,
+        checkoutError: 'CHECKOUT_UNAVAILABLE' as const,
+      });
+    }
   }
 
   private validateItems(items: CreateOrderItemDto[]): void {
@@ -49,6 +72,15 @@ export class CreateOrderUseCase {
     }
     const productIds = new Set<string>();
     for (const item of items) {
+      if (
+        !Number.isSafeInteger(item.quantity) ||
+        item.quantity <= 0 ||
+        item.quantity > 2147483647
+      ) {
+        throw new BadRequestException(
+          'Quantity must be a positive database integer',
+        );
+      }
       if (productIds.has(item.productId)) {
         throw new BadRequestException(
           'Each product may appear only once per order',
@@ -113,6 +145,10 @@ export class CreateOrderUseCase {
       (sum, item) => sum + BigInt(item.unitPriceCents) * BigInt(item.quantity),
       0n,
     );
+
+    if (total <= 0n || total > 2147483647n) {
+      throw new BadRequestException('Order total exceeds the supported amount');
+    }
 
     return Number(total);
   }

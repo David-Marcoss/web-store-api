@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   Inject,
   Param,
   Post,
@@ -18,6 +19,8 @@ import { OrderDto } from './dto/order.dto.js';
 import { OrderListDto } from './dto/orderList.dto.js';
 import { OrderQueryFiltersDto } from './dto/orderQueryFilters.dto.js';
 import { OrdersService } from './orders.service.js';
+import { CreatedOrderDto } from './dto/createdOrder.dto.js';
+import { CheckoutDto } from '../payments/dto/checkout.dto.js';
 
 @ApiTags('orders')
 @ApiBearerAuth()
@@ -32,7 +35,12 @@ export class OrdersController {
     summary:
       'Create a pending order for the logged user without reserving stock',
   })
-  @ApiResponse({ status: 201, type: OrderDto })
+  @ApiResponse({
+    status: 201,
+    type: CreatedOrderDto,
+    description:
+      'Order saved; checkout may be unavailable and retried by order ID',
+  })
   @ApiResponse({
     status: 400,
     description: 'Invalid items or repeated products',
@@ -43,8 +51,26 @@ export class OrdersController {
     description: 'Unavailable product or insufficient stock',
   })
   @Post()
-  create(@Body() data: CreateOrderDto): Promise<OrderDto> {
+  create(@Body() data: CreateOrderDto): Promise<CreatedOrderDto> {
     return this.ordersService.create(data);
+  }
+
+  @Post(':id/checkout')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Create or reuse checkout for a pending order' })
+  @ApiResponse({ status: 200, type: CheckoutDto })
+  @ApiResponse({ status: 403, description: 'Order belongs to another user' })
+  @ApiResponse({ status: 404, description: 'Order not found' })
+  @ApiResponse({
+    status: 409,
+    description: 'Order is closed or payment awaits confirmation',
+  })
+  @ApiResponse({
+    status: 503,
+    description: 'Checkout unavailable; retry with this order ID',
+  })
+  createCheckout(@Param('id') id: string): Promise<CheckoutDto> {
+    return this.ordersService.createCheckout(id);
   }
 
   @ApiOperation({

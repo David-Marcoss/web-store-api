@@ -4,7 +4,7 @@ import { setupSwagger } from './config/swagger.js';
 import { createValidationPipe } from './config/validation.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, { rawBody: true });
   app.enableShutdownHooks();
   app.useGlobalPipes(createValidationPipe());
   setupSwagger(app);

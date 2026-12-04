@@ -10,7 +10,7 @@ export default defineConfig({
   test: {
     globals: true,
     root: './',
-    include: ['**/*.e2e-spec.ts'],
+    include: ['src/**/*.e2e-spec.ts', 'test/**/*.e2e-spec.ts'],
     globalSetup: ['./test/global-setup-e2e.ts'],
     fileParallelism: false,
     hookTimeout: 30_000,

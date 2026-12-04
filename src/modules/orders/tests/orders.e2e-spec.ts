@@ -73,7 +73,16 @@ describe('Orders (e2e)', () => {
       .set('Authorization', `Bearer ${user.authToken}`)
       .send({ items })
       .expect(201);
-    return response.body as ApiOrder;
+    expect(response.body).toMatchObject({
+      checkout: null,
+      checkoutError: 'CHECKOUT_UNAVAILABLE',
+    });
+    const {
+      checkout: _checkout,
+      checkoutError: _checkoutError,
+      ...order
+    } = response.body;
+    return order as ApiOrder;
   }
 
   async function expectNoOrder() {
@@ -106,6 +115,9 @@ describe('Orders (e2e)', () => {
   afterEach(async () => {
     if (prisma) {
       const userIds = actors.map((user) => user.id);
+      await prisma.payment.deleteMany({
+        where: { order: { userId: { in: userIds } } },
+      });
       await prisma.orders.deleteMany({ where: { userId: { in: userIds } } });
       await prisma.products.deleteMany({ where: { id: { in: productIds } } });
       await prisma.user.deleteMany({ where: { id: { in: userIds } } });
@@ -206,7 +218,8 @@ describe('Orders (e2e)', () => {
       await request(app.getHttpServer())
         .post(route)
         .set('Authorization', `Bearer ${owner.authToken}`)
-        .send(payload)
+        .set('Content-Type', 'application/json')
+        .send(payload ?? 'null')
         .expect(400);
       await expectNoOrder();
     },

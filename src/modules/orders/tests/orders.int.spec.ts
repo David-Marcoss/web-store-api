@@ -8,6 +8,7 @@ import {
   UserPermissionPreset,
 } from '../../../generated/prisma/enums.js';
 import { RequestContext } from '../../../requestContextInterceptor.js';
+import { PaymentsService } from '../../payments/payments.service.js';
 import { CreateOrderDto } from '../dto/createOrder.dto.js';
 import { OrderQueryFiltersDto } from '../dto/orderQueryFilters.dto.js';
 import { CreateOrderUseCase } from '../use-cases/createOrder.usecase.js';
@@ -68,6 +69,13 @@ describe('Order use cases', () => {
     $transaction: vi.fn(),
   };
   const prisma = database as unknown as PrismaService;
+  const payments = { createCheckout: vi.fn() };
+  const checkout = {
+    paymentId: 'payment-id',
+    sessionId: 'session-id',
+    url: 'https://checkout.stripe.com/example',
+    expiresAt: new Date(),
+  };
   let create: CreateOrderUseCase;
   let get: GetOrderByIdUseCase;
   let list: GetAllOrdersUseCase;
@@ -83,6 +91,7 @@ describe('Order use cases', () => {
     database.orders.findUnique.mockResolvedValue(stored);
     database.orders.findMany.mockResolvedValue([stored]);
     database.orders.count.mockResolvedValue(1);
+    payments.createCheckout.mockResolvedValue(checkout);
     database.$transaction.mockImplementation(
       (
         operation:
@@ -92,7 +101,10 @@ describe('Order use cases', () => {
           ? operation(database)
           : Promise.all(operation),
     );
-    create = new CreateOrderUseCase(prisma);
+    create = new CreateOrderUseCase(
+      prisma,
+      payments as unknown as PaymentsService,
+    );
     get = new GetOrderByIdUseCase(prisma);
     list = new GetAllOrdersUseCase(prisma);
   });
@@ -137,6 +149,46 @@ describe('Order use cases', () => {
     expect(database.products.update).not.toHaveBeenCalled();
   });
 
+  it('generates checkout only after the order transaction commits', async () => {
+    let committed = false;
+    database.$transaction.mockImplementation(
+      async (operation: (tx: typeof database) => Promise<unknown>) => {
+        const result = await operation(database);
+        committed = true;
+        return result;
+      },
+    );
+    payments.createCheckout.mockImplementation(async () => {
+      expect(committed).toBe(true);
+      return checkout;
+    });
+
+    const response = await create.execute({ items });
+
+    expect(payments.createCheckout).toHaveBeenCalledExactlyOnceWith(stored.id);
+    expect(response).toMatchObject({
+      id: stored.id,
+      checkout,
+      checkoutError: null,
+    });
+  });
+
+  it('returns the saved pending order when checkout fails', async () => {
+    payments.createCheckout.mockRejectedValue(new Error('Stripe unavailable'));
+
+    const response = await create.execute({ items });
+
+    expect(database.orders.create).toHaveBeenCalledTimes(1);
+    expect(payments.createCheckout).toHaveBeenCalledExactlyOnceWith(stored.id);
+    expect(response).toMatchObject({
+      id: stored.id,
+      status: 'PENDING',
+      totalPriceCents: 3097,
+      checkout: null,
+      checkoutError: 'CHECKOUT_UNAVAILABLE',
+    });
+  });
+
   it.each([
     [],
     null,
@@ -153,6 +205,7 @@ describe('Order use cases', () => {
       ).rejects.toMatchObject({ status: 400 });
       expect(database.$transaction).not.toHaveBeenCalled();
       expect(database.orders.create).not.toHaveBeenCalled();
+      expect(payments.createCheckout).not.toHaveBeenCalled();
     },
   );
 
@@ -201,10 +254,31 @@ describe('Order use cases', () => {
     });
   });
 
+  it.each([0, -1, 1.5, 2 ** 31, Number.MAX_SAFE_INTEGER + 1])(
+    'rejects unsupported quantity %s in the use case',
+    async (quantity) => {
+      await expect(
+        create.execute({ items: [{ productId: productA.id, quantity }] }),
+      ).rejects.toMatchObject({ status: 400 });
+      expect(database.orders.create).not.toHaveBeenCalled();
+    },
+  );
+
+  it('rejects an order total that overflows the database integer', async () => {
+    database.products.findMany.mockResolvedValue([
+      { ...productA, priceCents: 2147483647 },
+    ]);
+    await expect(
+      create.execute({ items: [{ productId: productA.id, quantity: 2 }] }),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(database.orders.create).not.toHaveBeenCalled();
+  });
+
   it('preserves unexpected persistence errors', async () => {
     const error = new Error('Database unavailable');
     database.orders.create.mockRejectedValue(error);
     await expect(create.execute({ items })).rejects.toBe(error);
+    expect(payments.createCheckout).not.toHaveBeenCalled();
   });
 
   it('rejects reading an order owned by another client', async () => {
